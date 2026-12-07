@@ -27,8 +27,6 @@ class Settings(BaseSettings):
     # Redis / Celery. When USE_CELERY is false, heavy jobs run as FastAPI background tasks.
     REDIS_URL: str = "redis://localhost:6379/0"
     USE_CELERY: bool = False
-    # Without Celery, run the deadline/escalation sweep inside the API process every N seconds (0 = off)
-    LOCAL_SCHEDULER_SECONDS: int = 300
     # Process uploads synchronously inside the request (tests, seeding). Otherwise background task.
     INLINE_PROCESSING: bool = False
     # Background documents processed at once (1 keeps memory low on 512 MB hosts)
@@ -48,10 +46,6 @@ class Settings(BaseSettings):
     SECRET_KEY: str = DEFAULT_SECRET
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
-    # Optional one-time first administrator provisioning for an empty production database.
-    BOOTSTRAP_ADMIN_EMAIL: str = ""
-    BOOTSTRAP_ADMIN_PASSWORD: str = ""
-    BOOTSTRAP_ADMIN_NAME: str = "Portal Administrator"
 
     # Uploads
     MAX_UPLOAD_MB: int = 25
@@ -82,7 +76,7 @@ class Settings(BaseSettings):
     SMTP_PORT: int = 587
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
-    SMTP_FROM: str = "noreply@tracenza.local"
+    SMTP_FROM: str = "noreply@validex.local"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

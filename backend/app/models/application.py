@@ -79,9 +79,6 @@ class Application(Base):
     decided_by = Column(Uuid, ForeignKey("users.id"), nullable=True)
     decided_at = Column(DateTime(timezone=True), nullable=True)
     rectification_due = Column(DateTime(timezone=True), nullable=True)
-    assigned_reviewer_id = Column(Uuid, ForeignKey("users.id"), nullable=True, index=True)
-    assigned_by = Column(Uuid, ForeignKey("users.id"), nullable=True)
-    assigned_at = Column(DateTime(timezone=True), nullable=True)
 
     submitted_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at = Column(

@@ -29,7 +29,6 @@ from app.services.matching import compare_field
 from app.services.records_service import records_service
 from app.services.rule_engine import AMBER, GREEN, RED
 from app.services.verification_service import verification_service
-from app.services.workflow_service import transition_allowed
 
 logger = logging.getLogger(__name__)
 
@@ -97,19 +96,9 @@ class ValidationService:
         app.risk_score = round(min(sum(c["points"] for c in contributions), 100.0), 1)
         app.ai_recommendation, app.ai_summary = self._recommend(findings)
         app.ai_reviewed_at = datetime.now(timezone.utc)
-        if app.status == ApplicationStatus.SUBMITTED and transition_allowed(
-                db, ApplicationStatus.SUBMITTED, ApplicationStatus.UNDER_REVIEW, "system"):
-            old_status = app.status
+        if app.status == ApplicationStatus.SUBMITTED:
             app.status = ApplicationStatus.UNDER_REVIEW
-        else:
-            old_status = None
         db.commit()
-
-        if old_status is not None:
-            audit_service.log_event(db=db, action="APPLICATION_STATUS_TRANSITIONED", user_id=None,
-                                    application_id=app.id,
-                                    details={"from": old_status.value, "to": app.status.value, "reason": "Automated prescreen completed"},
-                                    actor_role="system")
 
         resolved = self._resolve_notifications(db, app, findings)
         audit_service.log_event(

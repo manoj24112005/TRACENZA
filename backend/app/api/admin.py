@@ -1,4 +1,4 @@
-"""Administration: official accounts, data retention, and simulated source controls."""
+"""Administration: official accounts, data retention, demo controls for simulated sources."""
 
 import uuid
 from typing import Annotated
@@ -72,7 +72,7 @@ class OutageToggle(BaseModel):
 
 @router.post("/simulated-sources/outage")
 def simulate_outage(body: OutageToggle, db: Annotated[Session, Depends(get_db)], admin: Annotated[User, Depends(require_admin)]):
-    """Test control: make the simulated issuing authorities unavailable to show retry handling."""
+    """Demo control: make the simulated issuing authorities unavailable to show retry handling."""
     if settings.AUTHORITY_API_URL:
         import httpx
         httpx.post(f"{settings.AUTHORITY_API_URL.rstrip('/')}/mock-authority/admin/outage", json={"enabled": body.enabled}, timeout=5)

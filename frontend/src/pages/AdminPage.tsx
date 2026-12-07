@@ -32,13 +32,12 @@ export const AdminPage: React.FC = () => {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Administration</h1>
-        <p className="text-sm text-slate-500 mt-0.5">Official accounts, simulated-source controls, and data retention.</p>
+        <p className="text-sm text-slate-500 mt-0.5">Official accounts, demo controls for simulated sources, and data retention.</p>
       </div>
 
       <div className="grid lg:grid-cols-3 gap-5">
         <Card title="Accounts" className="lg:col-span-2">
-          <div className="overflow-x-auto" role="region" aria-label="User accounts table" tabIndex={0}>
-          <table className="w-full min-w-[650px] text-xs">
+          <table className="w-full text-xs">
             <thead><tr className="text-left text-slate-500 border-b border-slate-100"><th className="py-2">Name</th><th>Email</th><th>Role</th><th>Since</th><th /></tr></thead>
             <tbody>
               {users.map((u) => (
@@ -54,7 +53,6 @@ export const AdminPage: React.FC = () => {
               ))}
             </tbody>
           </table>
-          </div>
         </Card>
 
         <div className="space-y-5">
@@ -64,7 +62,7 @@ export const AdminPage: React.FC = () => {
               <input className="input" placeholder="Email" aria-label="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
               <input className="input" type="password" placeholder="Initial password (8+ chars)" aria-label="Password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
               <select className="input" aria-label="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-                <option value="scrutiny">Scrutiny officer</option><option value="expert">Expert committee</option><option value="approver">Approving officer</option><option value="supervisor">Supervisor</option><option value="admin">Platform administrator</option>
+                <option value="scrutiny">Scrutiny officer</option><option value="expert">Expert committee</option><option value="admin">Admin</option>
               </select>
               <Button variant="primary" onClick={create} className="w-full">Create</Button>
               {msg && <p className="text-xs text-slate-600">{msg}</p>}
@@ -72,7 +70,7 @@ export const AdminPage: React.FC = () => {
           </Card>
 
           <Card title={<span className="flex items-center gap-1.5"><PlugZap className="w-4 h-4" />Simulated issuing authorities</span>}>
-            <p className="text-xs text-slate-600 mb-2">Mode: <span className="font-mono">{outage?.mode}</span>. Simulate an outage to show “source unavailable” and automatic retry.</p>
+            <p className="text-xs text-slate-600 mb-2">Mode: <span className="font-mono">{outage?.mode}</span>. Simulate an outage to demonstrate “source unavailable” and automatic retry.</p>
             <Button variant={outage?.outage ? 'success' : 'danger'} onClick={async () => { await adminApi.setOutage(!outage?.outage); load(); }}>
               {outage?.outage ? 'Restore sources' : 'Simulate outage'}
             </Button>

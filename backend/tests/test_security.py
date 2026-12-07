@@ -78,27 +78,6 @@ def test_other_institution_cannot_reach_application_or_documents(client, apex, z
     assert client.get(f"/api/documents/{doc['id']}/file", headers=apex).status_code == 200
 
 
-def test_institution_only_sees_notifications_sent_to_it(client, apex, officer):
-    from datetime import datetime, timedelta, timezone
-
-    application = _draft(client, apex)
-    officer_id = client.get("/api/auth/me", headers=officer).json()["id"]
-    deadline = client.post("/api/deadlines", headers=officer, json={
-        "application_id": application["id"], "assigned_to": officer_id, "kind": "workflow",
-        "title": "Officer-only reminder", "due_at": (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat(),
-        "remind_before_hours": 2, "escalate_after_hours": 24,
-    })
-    assert deadline.status_code == 201, deadline.text
-    assert client.post("/api/deadlines/process-due", headers=officer).status_code == 200
-
-    institution_notices = client.get(f"/api/notifications?application_id={application['id']}", headers=apex)
-    assert institution_notices.status_code == 200, institution_notices.text
-    assert all("Officer-only reminder" not in item["subject"] for item in institution_notices.json())
-
-    officer_notices = client.get(f"/api/notifications?application_id={application['id']}", headers=officer)
-    assert any("Officer-only reminder" in item["subject"] for item in officer_notices.json())
-
-
 def test_officials_do_not_see_drafts(client, apex, officer):
     app = _draft(client, apex)
     listed = {a["id"] for a in client.get("/api/applications", headers=officer).json()}

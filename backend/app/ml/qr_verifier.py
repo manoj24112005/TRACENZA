@@ -2,7 +2,6 @@
 
 import io
 import logging
-import base64
 from typing import Any
 
 import fitz
@@ -101,17 +100,6 @@ def verify_qr(file_bytes: bytes, is_pdf: bool) -> dict[str, Any] | None:
     results = [parse_and_verify(c) for c in codes]
     signed = [r for r in results if r["format_ok"]]
     return signed[0] if signed else {**results[0], "raw": codes[0][:200]}
-
-
-def render_qr_png(qr_text: str) -> str:
-    """Generate a real PNG QR image; returns base64. Signing provenance is defined by caller."""
-    if not HAS_OPENCV:
-        raise RuntimeError("OpenCV QR encoder is unavailable")
-    image = cv2.QRCodeEncoder.create().encode(qr_text)
-    ok, encoded = cv2.imencode(".png", image)
-    if not ok:
-        raise RuntimeError("QR image encoding failed")
-    return base64.b64encode(encoded.tobytes()).decode("ascii")
 
 
 def pdf_signature_info(file_bytes: bytes) -> dict[str, Any]:

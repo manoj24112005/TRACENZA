@@ -30,11 +30,6 @@ class ApplicationStageTransition(BaseModel):
     committee_notes: str | None = Field(default=None, max_length=1000)
 
 
-class ApplicationAssignmentUpdate(BaseModel):
-    assigned_to: UUID | None
-    reason: str = Field(min_length=5, max_length=1000)
-
-
 class DeficiencyNoticeRequest(BaseModel):
     notes: str = Field(min_length=5, max_length=1000)
     due_days: int = Field(default=7, ge=1, le=60)
@@ -61,9 +56,6 @@ class ApplicationResponse(BaseModel):
     ai_reviewed_at: datetime | None = None
     overall_verdict: str | None
     decided_at: datetime | None = None
-    assigned_reviewer_id: UUID | None = None
-    assigned_by: UUID | None = None
-    assigned_at: datetime | None = None
     rectification_due: datetime | None = None
     submitted_at: datetime
     updated_at: datetime

@@ -13,10 +13,6 @@ import { AdminPage } from './pages/AdminPage';
 import { InstitutionHomePage } from './pages/InstitutionHomePage';
 import { NoticesPage } from './pages/NoticesPage';
 import { PortalApplicationPage } from './pages/PortalApplicationPage';
-import { DeadlinesPage } from './pages/DeadlinesPage';
-import { WorkflowPage } from './pages/WorkflowPage';
-import { PipelinePage } from './pages/PipelinePage';
-import { AlertsPage } from './pages/AlertsPage';
 import type { UserRole } from './types';
 
 const Protected: React.FC<{ children: React.ReactNode; roles?: UserRole[] }> = ({ children, roles }) => {
@@ -34,7 +30,7 @@ const Home: React.FC = () => {
   return user?.role === 'institution' ? <InstitutionHomePage /> : <DashboardPage />;
 };
 
-const OFFICIALS: UserRole[] = ['admin', 'scrutiny', 'expert', 'approver', 'supervisor'];
+const OFFICIALS: UserRole[] = ['admin', 'scrutiny', 'expert'];
 
 /** Institutions get the blind portal view; officers get the triage console. */
 const ApplicationRoute: React.FC = () => {
@@ -52,14 +48,10 @@ export const App: React.FC = () => (
           <Route path="applications" element={<Protected roles={OFFICIALS}><ApplicationsPage /></Protected>} />
           <Route path="applications/:id" element={<ApplicationRoute />} />
           <Route path="notices" element={<Protected roles={['institution']}><NoticesPage /></Protected>} />
-          <Route path="deadlines" element={<DeadlinesPage />} />
-          <Route path="pipeline" element={<PipelinePage />} />
-          <Route path="alerts" element={<AlertsPage />} />
           <Route path="compliance" element={<CompliancePage />} />
           <Route path="infrastructure" element={<Protected roles={OFFICIALS}><InfrastructurePage /></Protected>} />
           <Route path="audit" element={<Protected roles={OFFICIALS}><AuditPage /></Protected>} />
           <Route path="admin" element={<Protected roles={['admin']}><AdminPage /></Protected>} />
-          <Route path="workflow" element={<Protected roles={['admin']}><WorkflowPage /></Protected>} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

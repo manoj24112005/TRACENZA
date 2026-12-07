@@ -15,7 +15,7 @@ from app.models.document import Document
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 
-OFFICIAL_ROLES = [UserRole.ADMIN, UserRole.SCRUTINY, UserRole.EXPERT, UserRole.APPROVER, UserRole.SUPERVISOR]
+OFFICIAL_ROLES = [UserRole.ADMIN, UserRole.SCRUTINY, UserRole.EXPERT]
 
 
 def get_current_user(
@@ -75,9 +75,6 @@ def get_application_for_user(db: Session, app_id: uuid.UUID, user: User) -> Appl
         raise HTTPException(status_code=404, detail="Application not found")
     if not is_official(user) and app.institution_id != user.id:
         # 404 rather than 403 so other institutions' application IDs are not disclosed
-        raise HTTPException(status_code=404, detail="Application not found")
-    if (user.role in (UserRole.SCRUTINY, UserRole.EXPERT, UserRole.APPROVER)
-            and app.assigned_reviewer_id is not None and app.assigned_reviewer_id != user.id):
         raise HTTPException(status_code=404, detail="Application not found")
     return app
 

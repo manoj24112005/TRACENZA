@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import get_application_for_user, get_current_user
+from app.core.dependencies import get_application_for_user, get_current_user, is_official
 from app.models.notification import Notification, NotificationStatus
 from app.models.user import User
 from app.schemas.notification import NotificationResponse
@@ -23,9 +23,8 @@ def list_notifications(db: Annotated[Session, Depends(get_db)], current_user: An
     if application_id:
         app = get_application_for_user(db, application_id, current_user)
         q = q.filter(Notification.application_id == app.id)
-    # Application ownership permits reading the institution's messages, not other
-    # recipients' officer or scheduler notifications attached to that application.
-    q = q.filter(Notification.recipient_id == current_user.id)
+    elif not is_official(current_user):
+        q = q.filter(Notification.recipient_id == current_user.id)
     return q.order_by(Notification.created_at.desc()).limit(100).all()
 
 

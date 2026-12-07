@@ -23,13 +23,6 @@ import type {
   TriageQueueItem,
   CustodyReport,
   GraphView,
-  DeadlineItem,
-  DeadlineKind,
-  WorkflowTransitionItem,
-  PipelineView,
-  PendencyOverview,
-  RadarView,
-  ObligationItem,
 } from '../types';
 
 const getRawApiBase = (): string => {
@@ -82,9 +75,15 @@ export const errorMessage = (err: any): string => {
   const detail = err?.response?.data?.detail;
   if (typeof detail === 'string') return detail;
   if (Array.isArray(detail)) return detail.map((d) => d.msg).join('; ');
-  if (err?.code === 'ECONNABORTED') return 'Request timed out (backend may be waking up from cold start — try again in a few seconds).';
-  if (err?.message === 'Network Error' || !err?.response) {
-    return `Cannot reach backend API at ${baseURL}. Verify your API URL and CORS settings.`;
+  if (err?.code === 'ECONNABORTED' || err?.message?.includes('timeout')) {
+    return 'Connection timed out: Render backend may be waking up from sleep (cold start). Please retry in 20-30 seconds.';
+  }
+  if (err?.message === 'Network Error' || err?.code === 'ERR_NETWORK') {
+    const isVercel = typeof window !== 'undefined' && window.location.hostname.includes('vercel.app');
+    if (isVercel && (baseURL === '/api' || !import.meta.env.VITE_API_URL)) {
+      return 'Network Error: Backend API URL not configured on Vercel. Connect your Render URL below.';
+    }
+    return 'Network Error: Cannot connect to Tracenza backend API. Ensure the backend is running and awake.';
   }
   return err?.message || 'Request failed';
 };
@@ -104,11 +103,8 @@ export const authApi = {
 };
 
 export const applicationsApi = {
-  list: async (params?: { status?: string; stage?: string; category?: string; search?: string }): Promise<Application[]> =>
+  list: async (params?: { status?: string; category?: string; search?: string }): Promise<Application[]> =>
     (await api.get('/applications', { params })).data,
-  reviewers: async (): Promise<{ id: string; full_name: string; role: string }[]> => (await api.get('/applications/reviewers')).data,
-  assign: async (id: string, assigned_to: string | null, reason: string): Promise<Application> =>
-    (await api.patch(`/applications/${id}/assignment`, { assigned_to, reason })).data,
   get: async (id: string): Promise<Application> => (await api.get(`/applications/${id}`)).data,
   create: async (data: { category: string; academic_year: string; permanent_id?: string; requested_intake?: number }): Promise<Application> =>
     (await api.post('/applications', data)).data,
@@ -135,8 +131,6 @@ export const triageApi = {
   bundle: async (id: string): Promise<TriageBundle> => (await api.get(`/triage/${id}`)).data,
   review: async (appId: string, findingId: string, decision: 'confirmed' | 'overridden', reason: string) =>
     (await api.post(`/triage/${appId}/findings/${findingId}/review`, { decision, reason })).data,
-  transitionStage: async (appId: string, stage: string, reason: string, committee_notes?: string) =>
-    (await api.post(`/triage/${appId}/stage`, { stage, reason, committee_notes })).data,
   graph: async (id: string): Promise<GraphView> => (await api.get(`/triage/${id}/graph`)).data,
 };
 
@@ -198,7 +192,6 @@ export const dashboardApi = {
   getAlerts: async (): Promise<AlertItem[]> => (await api.get('/dashboard/alerts', { params: { limit: 12 } })).data,
   getRecentActivity: async (): Promise<ActivityItem[]> => (await api.get('/dashboard/recent-activity')).data,
   getMetrics: async (): Promise<Metrics> => (await api.get('/dashboard/metrics')).data,
-  exportReport: async (): Promise<Blob> => (await api.get('/dashboard/report.csv', { responseType: 'blob' })).data,
 };
 
 export const auditApi = {
@@ -213,41 +206,6 @@ export const notificationsApi = {
   acknowledge: async (id: string): Promise<NotificationItem> => (await api.post(`/notifications/${id}/acknowledge`)).data,
 };
 
-export const tracenzaApi = {
-  pipeline: async (appId: string): Promise<PipelineView> => (await api.get(`/tracenza/pipeline/${appId}`)).data,
-  overview: async (): Promise<PendencyOverview> => (await api.get('/tracenza/overview')).data,
-  radar: async (appId: string): Promise<RadarView> => (await api.get(`/tracenza/radar/${appId}`)).data,
-};
-
-export const deadlinesApi = {
-  list: async (): Promise<DeadlineItem[]> => (await api.get('/deadlines')).data,
-  create: async (data: { application_id: string; kind: DeadlineKind; title: string; description?: string; due_at: string; remind_before_hours: number; escalate_after_hours: number }) =>
-    (await api.post('/deadlines', data)).data as DeadlineItem,
-  complete: async (id: string) => (await api.patch(`/deadlines/${id}`, { status: 'completed', reason: 'Marked complete in Tracenza' })).data as DeadlineItem,
-  processDue: async (): Promise<{ reminders_created: number; escalations_created: number }> => (await api.post('/deadlines/process-due')).data,
-};
-
-export const workflowApi = {
-  list: async (): Promise<WorkflowTransitionItem[]> => (await api.get('/workflow/transitions')).data,
-  configure: async (edge: { from_status: string; to_status: string; allowed_roles: string[]; is_active: boolean; change_reason: string }) =>
-    (await api.put('/workflow/transitions', edge)).data as WorkflowTransitionItem,
-};
-
-export const obligationsApi = {
-  list: async (params?: { status?: string; obligation_type?: string }): Promise<ObligationItem[]> =>
-    (await api.get('/obligations', { params })).data,
-  summary: async (): Promise<{
-    total_obligations: number;
-    overdue_count: number;
-    upcoming_count: number;
-    compliant_count: number;
-    by_type: Record<string, number>;
-  }> => (await api.get('/obligations/summary')).data,
-  alerts: async () => (await api.get('/obligations/alerts')).data,
-  sweep: async () => (await api.post('/obligations/sweep')).data,
-  forApplication: async (appId: string): Promise<ObligationItem[]> => (await api.get(`/obligations/${appId}`)).data,
-};
-
 export const adminApi = {
   users: async (): Promise<User[]> => (await api.get('/admin/users')).data,
   createUser: async (data: { email: string; password: string; full_name: string; role: string; institution_name?: string }) =>
@@ -260,4 +218,3 @@ export const adminApi = {
 };
 
 export default api;
-

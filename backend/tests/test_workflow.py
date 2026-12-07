@@ -90,12 +90,9 @@ def test_problem_application_triage(client, zenith_app, officer):
     assert graph["backend"] in ("in-process", "neo4j") and len(graph["links"]) >= 6
 
 
-def test_red_findings_gate_approval(client, apex_app, officer, approver):
+def test_red_findings_gate_approval(client, apex_app, officer):
     res = client.post(f"/api/applications/{apex_app['id']}/decision",
                       json={"status": "approved", "verdict_notes": "Lab verified during physical inspection"}, headers=officer)
-    assert res.status_code == 403 and "approving officer" in res.json()["detail"]
-    res = client.post(f"/api/applications/{apex_app['id']}/decision",
-                      json={"status": "approved", "verdict_notes": "Lab verified during physical inspection"}, headers=approver)
     assert res.status_code == 409 and "red finding" in res.json()["detail"]
     bundle = client.get(f"/api/triage/{apex_app['id']}", headers=officer).json()
     amber = next((f for f in bundle["findings"] if f["rag"] != "red"), None)
@@ -107,7 +104,7 @@ def test_red_findings_gate_approval(client, apex_app, officer, approver):
                         json={"decision": "overridden", "reason": "Physically inspected: 60 workstations present"}, headers=officer)
         assert r.status_code == 200
     res = client.post(f"/api/applications/{apex_app['id']}/decision",
-                      json={"status": "approved", "verdict_notes": "Lab verified during physical inspection"}, headers=approver)
+                      json={"status": "approved", "verdict_notes": "Lab verified during physical inspection"}, headers=officer)
     assert res.status_code == 200, res.text
     trail = client.get(f"/api/audit/{apex_app['id']}", headers=officer).json()
     assert any(e["action"] == "FINDING_REVIEWED" for e in trail) and any(e["action"] == "APPLICATION_DECISION" for e in trail)

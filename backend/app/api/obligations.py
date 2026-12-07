@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import get_current_user, is_official, require_official
+from app.core.dependencies import get_current_user, require_official
 from app.models.user import User
 from app.services.obligation_service import obligation_service, ALERT_DISPATCH_QUEUE
 
@@ -24,8 +24,7 @@ def list_obligations(
     obligation_type: str | None = Query(None, description="Filter by obligation type"),
 ):
     """List time-sensitive statutory compliance obligations across applications."""
-    inst_id = None if is_official(current_user) else current_user.id
-    return obligation_service.get_all_obligations(db, filter_status=status, filter_type=obligation_type, institution_id=inst_id)
+    return obligation_service.get_all_obligations(db, filter_status=status, filter_type=obligation_type)
 
 
 @router.get("/summary", response_model=dict[str, Any])
@@ -34,8 +33,7 @@ def obligations_summary(
     current_user: Annotated[User, Depends(get_current_user)],
 ):
     """Return summary KPIs: total, overdue, upcoming, and distribution by type."""
-    inst_id = None if is_official(current_user) else current_user.id
-    return obligation_service.get_summary(db, institution_id=inst_id)
+    return obligation_service.get_summary(db)
 
 
 @router.get("/alerts", response_model=list[dict[str, Any]])

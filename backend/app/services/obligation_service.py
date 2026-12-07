@@ -217,17 +217,10 @@ class ObligationService:
         db: Session,
         filter_status: str | None = None,
         filter_type: str | None = None,
-        institution_id: uuid.UUID | None = None,
-        app_ids: list[uuid.UUID] | None = None,
     ) -> list[dict[str, Any]]:
         """Query uniform compliance obligations across all applications."""
         all_obs: list[dict[str, Any]] = []
-        q = db.query(Application).filter(Application.status != ApplicationStatus.DRAFT)
-        if institution_id is not None:
-            q = q.filter(Application.institution_id == institution_id)
-        if app_ids is not None:
-            q = q.filter(Application.id.in_(app_ids))
-        apps = q.all()
+        apps = db.query(Application).filter(Application.status != ApplicationStatus.DRAFT).all()
         for app in apps:
             all_obs.extend(self.extract_obligations_for_application(db, app))
 
@@ -241,13 +234,8 @@ class ObligationService:
         all_obs.sort(key=lambda x: (status_rank.get(x["status"], 3), x["days_remaining"]))
         return all_obs
 
-    def get_summary(
-        self,
-        db: Session,
-        institution_id: uuid.UUID | None = None,
-        app_ids: list[uuid.UUID] | None = None,
-    ) -> dict[str, Any]:
-        obs = self.get_all_obligations(db, institution_id=institution_id, app_ids=app_ids)
+    def get_summary(self, db: Session) -> dict[str, Any]:
+        obs = self.get_all_obligations(db)
         by_status = {"OVERDUE": 0, "UPCOMING": 0, "COMPLIANT": 0}
         by_type: dict[str, int] = {}
         for o in obs:

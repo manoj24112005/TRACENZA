@@ -111,7 +111,7 @@ export const Empty: React.FC<{ title: string; hint?: string; icon?: React.ReactN
 
 export const Button: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'danger' | 'success' | 'ghost'; busy?: boolean }> = ({ variant = 'secondary', busy, className, children, disabled, ...rest }) => {
   const styles = {
-    primary: 'bg-[#155a8a] hover:bg-[#10466d] text-white shadow-sm border-transparent',
+    primary: 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/25 border-transparent',
     secondary: 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200',
     danger: 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-300',
     success: 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-300',

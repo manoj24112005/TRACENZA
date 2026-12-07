@@ -1,5 +1,6 @@
-# Render deployment blueprint. Configure production data, official account onboarding,
-# authorized authority providers, and the matching frontend origin before public operation.
+# Hosted demo on Render for Tracenza (AICTE Approval Workflow & Compliance Monitoring).
+# ENVIRONMENT=demo seeds the demo accounts (Admin, Scrutiny Officer, Expert, Institutions);
+# use ENVIRONMENT=production for formal deployment (no synthetic demo accounts).
 services:
   - type: web
     name: tracenza-api
@@ -9,22 +10,18 @@ services:
     plan: free
     region: singapore
     envVars:
-      # "demo" seeds the synthetic demo accounts (public default passwords!). Use "production" for real
-      # use: no demo accounts, first admin comes from BOOTSTRAP_ADMIN_EMAIL / BOOTSTRAP_ADMIN_PASSWORD.
       - key: ENVIRONMENT
         value: demo
-      - key: FRONTEND_ORIGINS
-        sync: false   # e.g. https://tracenza.vercel.app (your Vercel URL, no trailing slash)
+      - key: SEED_DEMO
+        value: "true"
       - key: SECRET_KEY
         generateValue: true
       - key: USE_MINIO
         value: "false"
-      - key: BOOTSTRAP_ADMIN_EMAIL
-        sync: false
-      - key: BOOTSTRAP_ADMIN_PASSWORD
-        sync: false
-      - key: BOOTSTRAP_ADMIN_NAME
-        value: Portal Administrator
+      - key: USE_CELERY
+        value: "false"
+      - key: CORS_ORIGINS
+        value: "*"
       - key: DATABASE_URL
         fromDatabase:
           name: tracenza-db
@@ -32,7 +29,7 @@ services:
 
 databases:
   - name: tracenza-db
-    databaseName: tracenza
-    user: tracenza
+    databaseName: tracenza_compliance
+    user: aicte
     plan: free
     region: singapore

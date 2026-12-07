@@ -13,8 +13,6 @@ class UserRole(str, enum.Enum):
     ADMIN = "admin"
     SCRUTINY = "scrutiny"
     EXPERT = "expert"
-    APPROVER = "approver"
-    SUPERVISOR = "supervisor"
     INSTITUTION = "institution"
 
 

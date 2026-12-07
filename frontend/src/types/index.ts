@@ -1,4 +1,4 @@
-export type UserRole = 'admin' | 'scrutiny' | 'expert' | 'approver' | 'supervisor' | 'institution';
+export type UserRole = 'admin' | 'scrutiny' | 'expert' | 'institution';
 
 export interface User {
   id: string;
@@ -21,8 +21,6 @@ export type ApplicationStatus =
   | 'rejected';
 
 export type ApplicationCategory = 'eoa' | 'new_institution' | 'change_intake' | 'closure' | 'other';
-
-export type WorkflowStage = 'SCRUTINY' | 'EVC' | 'SAC_SHC' | 'FINAL_REVIEW';
 
 export type AIRecommendation =
   | 'pending'
@@ -49,17 +47,12 @@ export interface Application {
   category: ApplicationCategory;
   academic_year: string;
   status: ApplicationStatus;
-  stage?: WorkflowStage;
-  processing_stage?: string | null;
   risk_score: number;
   ai_recommendation?: AIRecommendation | null;
   ai_summary?: string | null;
   ai_reviewed_at?: string | null;
   overall_verdict?: string | null;
   decided_at?: string | null;
-  assigned_reviewer_id?: string | null;
-  assigned_by?: string | null;
-  assigned_at?: string | null;
   rectification_due?: string | null;
   submitted_at: string;
   updated_at: string;
@@ -215,10 +208,6 @@ export interface DashboardStats {
   pending_source_verifications: number;
   avg_processing_seconds_per_document: number | null;
   overdue_rectifications: number;
-  pending_scrutiny?: number;
-  evc_pending?: number;
-  overdue_obligations?: number;
-  stage_ageing_avg_days?: number;
 }
 
 export interface Metrics {
@@ -326,34 +315,6 @@ export interface NotificationItem {
   acknowledged_at?: string | null;
 }
 
-export type DeadlineKind = 'workflow' | 'evc' | 'undertaking' | 'lease_expiry' | 'document_expiry';
-export interface DeadlineItem {
-  id: string;
-  application_id: string;
-  created_by: string;
-  assigned_to?: string | null;
-  kind: DeadlineKind;
-  title: string;
-  description?: string | null;
-  due_at: string;
-  remind_before_hours: number;
-  escalate_after_hours: number;
-  reminder_sent: boolean;
-  escalation_level: number;
-  status: 'open' | 'completed' | 'cancelled';
-  completed_at?: string | null;
-  created_at: string;
-}
-
-export interface WorkflowTransitionItem {
-  id: string;
-  from_status: ApplicationStatus;
-  to_status: ApplicationStatus;
-  allowed_roles: string[];
-  is_active: boolean;
-  updated_at: string;
-}
-
 export interface AuditEntry {
   id: string;
   action: string;
@@ -449,57 +410,23 @@ export interface TriageDocument {
   stored_sha256?: string | null;
 }
 
-export interface ObligationItem {
-  id: string;
-  application_id: string;
-  application_number: string;
-  institution_name: string;
-  permanent_id?: string | null;
-  obligation_type: string;
-  title: string;
-  description: string;
-  handbook_reference: string;
-  due_date: string;
-  days_remaining: number;
-  status: 'OVERDUE' | 'UPCOMING' | 'COMPLIANT';
-  urgency_rag: 'red' | 'amber' | 'green';
-  recipient_email: string;
-  recipient_phone: string;
-  alert_channels: string[];
-}
-
 export interface TriageBundle {
   application: Application;
-  stage?: WorkflowStage;
-  pipeline_state?: {
-    current_stage: WorkflowStage;
-    stage_ageing_days: number;
-    recommended_stage: WorkflowStage;
-    recommendation_reason: string;
-    factors: string[];
-  };
   rules: RuleOutcome[];
   findings: TriageFinding[];
   documents: TriageDocument[];
-  obligations?: ObligationItem[];
-  counts: { green_rules: number; amber: number; red: number; red_unreviewed: number; overdue_obligations?: number };
+  counts: { green_rules: number; amber: number; red: number; red_unreviewed: number };
   approval_blockers: string[];
   clarification_candidates: string[];
 }
 
 export interface TriageQueueItem {
   application: Application;
-  stage?: WorkflowStage;
-  stage_ageing_days?: number;
-  recommended_stage?: WorkflowStage;
-  recommendation_reason?: string;
   red: number;
   red_unreviewed: number;
   red_confirmed: number;
   amber: number;
   amber_institution: number;
-  blockers_count?: number;
-  blockers?: string[];
 }
 
 export interface CustodyReport {
@@ -518,21 +445,3 @@ export interface GraphView {
   edges: { from: string; to: string; kind: string; application?: string }[];
   links: { kind: string; finding: string; evidence: string; cypher?: string; masked?: string; serial?: string }[];
 }
-
-export interface PipelineStage { key: string; label: string; role: string; state: 'done' | 'current' | 'pending'; entered_at: string | null }
-export interface PipelineView {
-  application_id: string; application_number: string; institution_name: string; status: ApplicationStatus;
-  returned_for_clarification: boolean; rejected: boolean; current_stage: number; stages: PipelineStage[];
-  hours_in_current_stage: number | null; human_decision_required: boolean; note: string;
-  pending_actions: { owner_role: string; action: string; due_at: string | null }[];
-}
-export interface PendencyOverview {
-  stages: { key: string; label: string; count: number; avg_age_hours: number | null }[];
-  ageing: { under_3_days: number; '3_to_7_days': number; '7_to_14_days': number; over_14_days: number };
-  bottleneck_stage: string | null; workload: { officer: string; open_applications: number }[];
-  deadlines: { open: number; overdue: number; due_within_7_days: number;
-    next: { id: string; title: string; kind: string; application_id: string; application_number: string | null; due_at: string; overdue: boolean; escalation_level: number }[] };
-  unacknowledged_alerts: number; open_applications: number; note: string; ageing_note: string;
-}
-export interface RadarNode { id: string; kind: string; label: string; sub: string; severity: 'info' | 'low' | 'medium' | 'high'; age_hours: number | null; owner_role?: string }
-export interface RadarView { application_id: string; nodes: RadarNode[]; edges: { from: string; to: string; label: string }[]; blocker_count: number; note: string }

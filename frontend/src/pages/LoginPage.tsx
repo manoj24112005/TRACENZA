@@ -1,24 +1,21 @@
 import React, { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Cpu, ShieldCheck, Building2, UserCog, Eye, LockKeyhole, Landmark, Globe, Link2 } from 'lucide-react';
+import { Cpu, ShieldCheck, Building2, UserCog, Globe, Link2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { authApi, errorMessage, getActiveApiUrl, setCustomApiUrl } from '../api/client';
 import { Button } from '../components/ui';
-import { PwaInstallButton } from '../components/PwaInstallButton';
 
-// Synthetic accounts available in the non-production seeded environment.
-const SAMPLE_ACCOUNTS = [
-  { group: 'Review and administration', icon: ShieldCheck, items: [
+// Synthetic demo accounts (seeded only outside production)
+const DEMO = [
+  { group: 'AICTE Officials', icon: ShieldCheck, items: [
     { label: 'Scrutiny Officer', email: 'scrutiny@aicte-india.org', pass: 'scrutiny123' },
-    { label: 'Admin (rules, users)', email: 'admin@aicte-india.org', pass: 'admin123' },
-    { label: 'Expert Committee', email: 'expert@aicte-india.org', pass: 'expert123' },
-    { label: 'Approving Officer', email: 'approver@aicte-india.org', pass: 'approver123' },
-    { label: 'Supervisor', email: 'supervisor@aicte-india.org', pass: 'supervisor123' },
+    { label: 'Admin (Rules, Engine)', email: 'admin@aicte-india.org', pass: 'admin123' },
+    { label: 'Expert Committee (EVC)', email: 'expert@aicte-india.org', pass: 'expert123' },
   ] },
   { group: 'Institutions', icon: Building2, items: [
-    { label: 'Apex (clean)', email: 'principal@apex.edu.in', pass: 'apex123' },
-    { label: 'Zenith (problems)', email: 'principal@zenith.edu.in', pass: 'zenith123' },
-    { label: 'Crescent', email: 'principal@crescent.edu.in', pass: 'crescent123' },
+    { label: 'Apex Institute (Clean)', email: 'principal@apex.edu.in', pass: 'apex123' },
+    { label: 'Zenith College (Deficiencies)', email: 'principal@zenith.edu.in', pass: 'zenith123' },
+    { label: 'Crescent Institute', email: 'principal@crescent.edu.in', pass: 'crescent123' },
   ] },
 ];
 
@@ -68,36 +65,24 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <main className="min-h-screen bg-[#f2f5f8] px-4 py-5 sm:px-6 sm:py-10">
-      <div className="mx-auto max-w-6xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_55px_-32px_rgba(12,49,84,.35)]">
-        <div className="h-1.5 bg-gradient-to-r from-[#e68a21] via-white to-[#178457]" aria-hidden="true" />
-        <header className="flex flex-col gap-3 border-b border-slate-200 bg-[#10395f] px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/25"><Cpu className="h-5 w-5" /></div>
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+      <div className="w-full max-w-4xl grid md:grid-cols-2 gap-6">
+        <div className="glass-panel rounded-2xl p-8">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-700 to-indigo-800 flex items-center justify-center shadow-md shadow-blue-800/20">
+              <Cpu className="w-6 h-6 text-white" />
+            </div>
             <div>
-              <h1 className="text-lg font-bold leading-tight tracking-wide">TRACENZA <span className="text-amber-300">·</span> SIH26262</h1>
-              <p className="text-xs text-blue-100">Approval workflow, obligations & compliance monitoring</p>
+              <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+                Tracenza <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 font-mono font-semibold">PS 26262</span>
+              </h1>
+              <p className="text-xs text-slate-500 font-medium">AICTE Approval Workflow & Compliance Monitoring</p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-            <div className="flex items-center gap-2 rounded-md border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-blue-50">
-              <Landmark className="h-3.5 w-3.5 text-amber-300" /> INDEPENDENT PROTOTYPE
-            </div>
-            <PwaInstallButton />
-          </div>
-        </header>
 
-        <div className="grid md:grid-cols-2">
-        <section className="p-5 sm:p-8 lg:p-10">
-          <div className="mb-6 border-b border-slate-200 pb-5">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[.16em] text-[#a35d13]">01 <span className="mx-1 text-slate-300">/</span> Workspace access</p>
-            <h2 className="text-2xl font-bold tracking-tight text-[#173b5c]">Sign in to Tracenza</h2>
-            <p className="mt-1.5 text-sm leading-6 text-slate-600">Use your institution or officer account to continue to the approval workspace.</p>
-          </div>
-
-          <div className="mb-5 flex gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+          <div className="flex gap-1 p-1 bg-slate-100 rounded-xl mb-5 text-xs font-semibold">
             {(['login', 'register'] as const).map((m) => (
-              <button key={m} onClick={() => setMode(m)} className={`flex-1 rounded-md py-2.5 transition-colors cursor-pointer ${mode === m ? 'bg-white text-[#123e63] shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:text-slate-900'}`}>
+              <button key={m} onClick={() => setMode(m)} className={`flex-1 py-2 rounded-lg cursor-pointer ${mode === m ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'}`}>
                 {m === 'login' ? 'Sign in' : 'Register institution'}
               </button>
             ))}
@@ -107,10 +92,10 @@ export const LoginPage: React.FC = () => {
             <div className="mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
               <div className="flex items-center gap-2 mb-1 font-semibold text-amber-950">
                 <Globe className="w-4 h-4 text-amber-600" />
-                <span>Connect Backend API</span>
+                <span>Connect Render Backend API</span>
               </div>
               <p className="text-[11px] text-amber-800 mb-2.5 leading-relaxed">
-                Frontend is running remotely without a configured backend URL. Enter your API service URL to connect:
+                Frontend is live on Vercel, but no backend URL was detected. Enter your Render service URL to connect:
               </p>
               <div className="flex gap-2">
                 <input
@@ -118,17 +103,21 @@ export const LoginPage: React.FC = () => {
                   placeholder="https://your-api.onrender.com"
                   value={customUrlInput}
                   onChange={(e) => setCustomUrlInput(e.target.value)}
-                  className="input flex-1 text-xs py-1.5 bg-white"
+                  className="flex-1 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-xs font-mono text-slate-800 focus:outline-none focus:ring-1 focus:ring-amber-500"
                 />
-                <Button variant="primary" onClick={() => setCustomApiUrl(customUrlInput)} className="py-1.5 px-3">
+                <button
+                  type="button"
+                  onClick={() => setCustomApiUrl(customUrlInput)}
+                  className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium cursor-pointer"
+                >
                   Connect
-                </Button>
+                </button>
               </div>
             </div>
           )}
 
           <form
-            className="space-y-4"
+            className="space-y-3"
             onSubmit={(e) => {
               e.preventDefault();
               mode === 'login' ? doLogin() : doRegister();
@@ -136,81 +125,110 @@ export const LoginPage: React.FC = () => {
           >
             {mode === 'register' && (
               <>
-                <label className="block text-xs font-semibold text-slate-700">Full name<input required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Enter your full name" aria-label="Full name" className="input mt-1.5" /></label>
-                <label className="block text-xs font-semibold text-slate-700">Institution name<input required value={institution} onChange={(e) => setInstitution(e.target.value)} placeholder="Name as registered with AICTE" aria-label="Institution name" className="input mt-1.5" /></label>
+                <input required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your full name" aria-label="Full name" className="input" />
+                <input required value={institution} onChange={(e) => setInstitution(e.target.value)} placeholder="Institution name (as registered with AICTE)" aria-label="Institution name" className="input" />
               </>
             )}
-            <label className="block text-xs font-semibold text-slate-700">Email address<input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@institution.edu.in" aria-label="Email" className="input mt-1.5" autoComplete="username" /></label>
-            <label className="block text-xs font-semibold text-slate-700">Password<input required type="password" minLength={mode === 'register' ? 8 : 1} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" aria-label="Password" className="input mt-1.5" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
+            <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" aria-label="Email" className="input" autoComplete="username" />
+            <input required type="password" minLength={mode === 'register' ? 8 : 1} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" aria-label="Password" className="input" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
             {error && <p className="text-xs text-rose-600 font-medium" role="alert">{error}</p>}
-            <Button type="submit" variant="primary" busy={busy} className="w-full justify-center py-3 !bg-[#124d7b] hover:!bg-[#0d3c61] !shadow-none">
-              <LockKeyhole className="mr-2 h-4 w-4" />
-              {mode === 'login' ? 'Sign in' : 'Create institution account'}
+            <Button type="submit" variant="primary" busy={busy} className="w-full py-2.5">
+              {mode === 'login' ? 'Sign in to Console' : 'Create institution account'}
             </Button>
-            {mode === 'register' && <p className="text-[11px] text-slate-500">AICTE staff accounts in this prototype are provisioned by an administrator.</p>}
           </form>
 
-          <div className="mt-5 pt-4 border-t border-slate-100">
+          <div className="mt-4 pt-3 border-t border-slate-100">
             <div className="flex items-center justify-between text-[11px] text-slate-500">
-              <span className="flex items-center gap-1.5 truncate">
-                <Link2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                API: <code className="text-slate-700 font-mono truncate">{activeApi}</code>
+              <span className="truncate max-w-[240px] flex items-center gap-1 font-mono text-[10px]">
+                <Link2 className="w-3 h-3 text-slate-400 shrink-0" />
+                API: {activeApi}
               </span>
               <button
                 type="button"
-                onClick={() => setShowConfig((v) => !v)}
-                className="text-[#124d7b] hover:underline font-medium shrink-0 ml-2 cursor-pointer"
+                onClick={() => setShowConfig(!showConfig)}
+                className="text-blue-600 hover:text-blue-800 text-[11px] font-medium cursor-pointer ml-2"
               >
-                {showConfig ? 'Hide' : 'Change'}
+                {showConfig ? 'Close' : 'Change'}
               </button>
             </div>
             {showConfig && (
-              <div className="mt-2.5 flex gap-2">
-                <input
-                  type="url"
-                  placeholder="https://your-api.onrender.com"
-                  value={customUrlInput}
-                  onChange={(e) => setCustomUrlInput(e.target.value)}
-                  className="input flex-1 text-xs py-1.5"
-                />
-                <Button onClick={() => setCustomApiUrl(customUrlInput)} className="py-1.5 px-3 text-xs">
-                  Save
-                </Button>
-                {activeApi !== '/api' && (
-                  <Button onClick={() => setCustomApiUrl(null)} className="py-1.5 px-2.5 text-xs text-slate-600">
-                    Reset
-                  </Button>
-                )}
+              <div className="mt-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+                <label className="block text-[10px] font-semibold text-slate-600 uppercase tracking-wide">
+                  Backend API URL (Render / Custom)
+                </label>
+                <div className="flex gap-1.5">
+                  <input
+                    type="url"
+                    placeholder="https://your-api.onrender.com"
+                    value={customUrlInput}
+                    onChange={(e) => setCustomUrlInput(e.target.value)}
+                    className="flex-1 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setCustomApiUrl(customUrlInput)}
+                    className="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium cursor-pointer"
+                  >
+                    Save
+                  </button>
+                  {activeApi !== '/api' && (
+                    <button
+                      type="button"
+                      onClick={() => setCustomApiUrl(null)}
+                      className="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium cursor-pointer"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </div>
-        </section>
 
-        <aside className="border-t border-slate-200 bg-[#f7f9fb] p-5 sm:p-8 lg:p-10 md:border-l md:border-t-0">
-          <div className="mb-5 border-b border-slate-200 pb-4">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[.16em] text-[#a35d13]">02 <span className="mx-1 text-slate-300">/</span> Workspace access</p>
-            <h2 className="flex items-center gap-2 text-lg font-bold text-[#173b5c]"><Eye className="h-4 w-4 text-[#1769a2]" /> Sample access profiles</h2>
-            <p className="mt-1 text-xs leading-5 text-slate-600">Evaluation profiles use synthetic records. Select a role to open its workspace.</p>
-          </div>
-          {SAMPLE_ACCOUNTS.map((g) => (
-            <div key={g.group} className="mb-4">
-              <p className="text-[11px] uppercase font-bold tracking-wider text-[#355c78] mb-2 flex items-center gap-1.5"><g.icon className="w-3.5 h-3.5" /> {g.group}</p>
-              <div className="grid grid-cols-1 gap-2">
-                {g.items.map((d) => (
-                  <button key={d.email} onClick={() => doLogin(d.email, d.pass)} disabled={busy} className="flex min-h-12 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left transition-colors hover:border-[#7ea6c3] hover:bg-[#f3f8fb] cursor-pointer disabled:opacity-50">
-                    <span className="text-xs font-semibold text-slate-800 flex items-center gap-2"><UserCog className="w-3.5 h-3.5 text-[#1769a2] shrink-0" />{d.label}</span>
-                    <span className="truncate text-[10px] text-slate-500 font-mono sm:text-[11px]">{d.email}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-        </aside>
+          <p className="text-[11px] text-slate-500 mt-3 text-center leading-relaxed">
+            Statutory AICTE Approval Process Handbook (APH) compliance workflow.
+          </p>
         </div>
-        <footer className="border-t border-slate-200 bg-white px-5 py-3 text-center text-[10px] leading-5 text-slate-500 sm:px-8 sm:text-left">
-          Tracenza is an independent SIH26262 prototype built on the Validex validation platform and is not an official AICTE service. Evaluation profiles use synthetic records. On iPhone or iPad, use Share → Add to Home Screen.
-        </footer>
+
+        <div className="space-y-4">
+          <div className="glass-panel rounded-2xl p-6">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
+              <UserCog className="w-3.5 h-3.5" /> Demo Accounts
+            </h2>
+            <div className="space-y-4">
+              {DEMO.map((group) => {
+                const Icon = group.icon;
+                return (
+                  <div key={group.group} className="space-y-1.5">
+                    <p className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                      <Icon className="w-3.5 h-3.5 text-blue-700" /> {group.group}
+                    </p>
+                    <div className="grid grid-cols-1 gap-1.5">
+                      {group.items.map((it) => (
+                        <button
+                          key={it.email}
+                          onClick={() => { setMode('login'); setEmail(it.email); setPassword(it.pass); doLogin(it.email, it.pass); }}
+                          className="flex items-center justify-between p-2 rounded-xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200 hover:border-blue-300 text-left transition-colors cursor-pointer group"
+                        >
+                          <div>
+                            <p className="text-xs font-semibold text-slate-800 group-hover:text-blue-900">{it.label}</p>
+                            <p className="text-[11px] text-slate-500 font-mono">{it.email}</p>
+                          </div>
+                          <span className="text-[10px] font-mono text-slate-400 group-hover:text-blue-700">Auto-fill →</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          <div className="p-3.5 rounded-xl border border-slate-200 bg-white/70 text-[11px] text-slate-600 space-y-1">
+            <p className="font-semibold text-slate-800">Smart India Hackathon 2026 • Problem Statement 26262</p>
+            <p>Role-based access control with audited hash-chain logging and zero unexplainable AI outputs.</p>
+          </div>
+        </div>
       </div>
-    </main>
+    </div>
   );
 };

@@ -63,16 +63,6 @@ def officer(client):
 
 
 @pytest.fixture
-def approver(client):
-    return login(client, "approver@aicte-india.org", "approver123")
-
-
-@pytest.fixture
-def supervisor(client):
-    return login(client, "supervisor@aicte-india.org", "supervisor123")
-
-
-@pytest.fixture
 def apex(client):
     return login(client, "principal@apex.edu.in", "apex123")
 
